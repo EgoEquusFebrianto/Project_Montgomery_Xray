@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>X-ray Disease Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 2em;
+            background-color: #f8f9fa;
+        }
+        .segmentasi-preview {
+            border: 2px dashed #ccc;
+            height: 300px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: white;
+        }
+        .segmentasi-preview img {
+            max-height: 100%;
+            max-width: 100%;
+        }
+        .btn {
+            padding: 10px 20px;
+            background-color: #007bff;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 4px;
+            float: right;
+        }
+        .btn:disabled {
+            background-color: #6c757d;
+        }
+        #chart-container {
+            margin-top: 30px;
+            width: 100%;
+            max-width: 600px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Prediksi Penyakit Paru dari Citra X-ray</h2>
+
+    <div id="segmentation-preview" class="segmentasi-preview">
+        <span>Belum ada gambar yang diproses</span>
+    </div>
+
+    <!-- <div style="text-align: right;">
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+        <button id="process-button" class="btn" type="button">Input Gambar</button>
+    </div> -->
+
+    <div style="text-align: right;">
+        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+        <button id="process-button" class="btn" type="button">Input Gambar</button>
+    </div>
+    <div id="responseMessage" style="margin-top: 20px; color: green;"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div id="result-summary" style="display: none; margin-top: 30px; text-align: center;">
+    <h3>Hasil Prediksi Penyakit</h3>
+    <img id="chart-image" src="" alt="Bar Chart Prediksi" 
+        style="max-width: 100%; height: auto; border: 1px solid #ccc; padding: 10px; background-color: white;">
+</div>
+
+<script>
+    document.getElementById("process-button").addEventListener("click", function () {
+        document.getElementById("fileInput").click();
+    });
+
+    document.getElementById("fileInput").addEventListener("change", async function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        try {
+            const response = await fetch("http://127.0.0.1:5000/upload", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+            console.log("Server response:", result);
+
+            const messageDiv = document.getElementById("responseMessage");
+            const previewDiv = document.getElementById("segmentation-preview");
+
+            if (result.message === "OKEY") {
+                messageDiv.innerText = "Segmentasi berhasil!";
+                previewDiv.innerHTML = "";
+
+                // Tampilkan hasil segmentasi
+                const imgElement = document.createElement("img");
+                imgElement.src = result.image_url;
+                imgElement.alt = "Hasil Segmentasi";
+                imgElement.style.maxWidth = "100%";
+                imgElement.style.marginTop = "10px";
+                previewDiv.appendChild(imgElement);
+
+                // Tampilkan visualisasi prediksi jika tersedia
+                if (result.visual_url) {
+                    const chartImg = document.getElementById("chart-image");
+                    chartImg.src = result.visual_url;
+                    document.getElementById("result-summary").style.display = "block";
+                } else {
+                    document.getElementById("result-summary").style.display = "none";
+                }
+
+            } else {
+                messageDiv.innerText = result.message;
+                document.getElementById("result-summary").style.display = "none";
+            }
+
+        } catch (err) {
+            console.error("Upload failed:", err);
+            document.getElementById("responseMessage").innerText = "Terjadi kesalahan saat upload.";
+            document.getElementById("result-summary").style.display = "none";
+        }
+    });
+</script>
+
+
+    <!-- <script>
+        // document.getElementById("result-summary").style.display = "block";
+
+        document.getElementById("process-button").addEventListener("click", function () {
+            document.getElementById("fileInput").click();
+        });
+
+        document.getElementById("fileInput").addEventListener("change", async function () {
+            const file = this.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append("file", file);
+
+            try {
+                const response = await fetch("http://127.0.0.1:5000/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const result = await response.json();
+                console.log("Server response:", result);
+
+                const messageDiv = document.getElementById("responseMessage");
+                if (result.message === "OKEY") {
+                    messageDiv.innerText = "Segmentasi berhasil!";
+                    const resultImage = document.getElementById("result-image");
+                    resultImage.src = result.image_url;
+                    resultImage.style.display = "block";
+                } else {
+                    messageDiv.innerText = result.message;
+                }
+
+            } catch (err) {
+                console.error("Upload failed:", err);
+                document.getElementById("responseMessage").innerText = "Terjadi kesalahan saat upload.";
+            }
+        });
+    </script> -->
+</body>
+</html>

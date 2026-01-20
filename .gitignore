@@ -1,0 +1,4 @@
+__pycache__
+asli/*
+Models/*
+lung-Unet.h5
